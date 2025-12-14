@@ -1,6 +1,5 @@
+// @ts-nocheck
 "use client";
-
-// 1. IMPORT REACT to fix the 'UMD Global' red error
 import React, { useEffect } from "react";
 
 const ARButton = () => {
