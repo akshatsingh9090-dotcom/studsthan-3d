@@ -1,88 +1,119 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, OrbitControls } from "@react-three/drei";
+import { Environment, OrbitControls, useGLTF, Center } from "@react-three/drei";
 import { useRef } from "react";
+import ProductCard from "../components/ProductCard";
 
-// --- PART 1: THE GOLD STUD COMPONENT ---
-function GoldStud() {
+// --- PART 1: THE AI MODEL LOADER ---
+function CustomModel() {
+  const { scene } = useGLTF("/horseshoe.glb");
   const meshRef = useRef<any>(null);
 
   useFrame((state, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.5; // Spin speed
-      meshRef.current.rotation.x = 0.4; // Tilt
+      meshRef.current.rotation.y += delta * 0.2;
     }
   });
 
   return (
-    <mesh ref={meshRef}>
-      {/* 1.8 Size makes it big and impressive */}
-     {/* args: [radius, tubeThickness, radialSegments, tubularSegments] */}
-<torusGeometry args={[1.2, 0.4, 16, 100]} />
-      <meshStandardMaterial 
-        color="#FFD700" 
-        metalness={0.9} 
-        roughness={0.1}
-        emissive="#B8860B"
-        emissiveIntensity={0.2}
+    // This centers the geometry automatically
+    <Center>
+      <primitive
+        ref={meshRef}
+        object={scene}
+        scale={5} 
+        position={[0, 0, 0]}
       />
-    </mesh>
+    </Center>
   );
 }
 
-// --- PART 2: THE NAVBAR ---
+// --- PART 2: NAVBAR ---
 function Navbar() {
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 px-8 py-6 flex items-center justify-between text-white mix-blend-difference pointer-events-none">
+    <nav className="fixed top-0 left-0 w-full z-50 px-8 py-6 flex items-center justify-between text-white mix-blend-difference">
       <div className="text-2xl font-bold tracking-tighter uppercase">Studsthan</div>
       <div className="hidden md:flex items-center gap-8 text-xs font-bold tracking-[0.2em] uppercase">
-        <span>Shop</span>
-        <span>About</span>
-        <span>Cart (0)</span>
+        <a href="#vault" className="hover:text-yellow-500 transition-colors">Shop</a>
+        <span className="cursor-pointer hover:text-yellow-500 transition-colors">About</span>
+        <button className="uppercase">Cart (0)</button>
       </div>
     </nav>
   );
 }
 
-// --- PART 3: THE MAIN PAGE ---
+// --- PART 3: MAIN PAGE ---
 export default function Home() {
+  const products = [
+    { name: "The Monarch", price: "₹4,999", image: "" },
+    { name: "Obsidian Hoop", price: "₹3,499", image: "" },
+    { name: "Solar Stud", price: "₹2,999", image: "" },
+    { name: "Eclipse Band", price: "₹5,499", image: "" },
+  ];
+
   return (
-    <main className="relative w-full h-screen bg-black overflow-hidden">
+    <main className="bg-black min-h-screen text-white">
       
       <Navbar />
 
-      {/* LAYER A: 3D Canvas - WE ADDED 'w-full h-full' TO FIX THE CORNER ISSUE */}
-      <div className="absolute inset-0 z-0 w-full h-full">
-        <Canvas camera={{ position: [0, 0, 6], fov: 45 }}>
-          
-          <ambientLight intensity={1.5} />
-          <pointLight position={[10, 10, 10]} intensity={2} color="white" />
-          <pointLight position={[-10, -10, -5]} intensity={5} color="#444" />
-          
-          <GoldStud />
-          
-          <OrbitControls enableZoom={false} enablePan={false} />
-          <Environment preset="city" />
-        </Canvas>
-      </div>
-
-      {/* LAYER B: Text Overlay */}
-      <div className="relative z-10 flex flex-col items-center justify-center h-full pointer-events-none">
-        <h1 className="text-5xl md:text-9xl font-black text-white tracking-tighter drop-shadow-2xl">
-          STUDSTHAN
-        </h1>
-        <p className="text-gray-400 mt-6 tracking-[0.6em] uppercase text-xs md:text-sm">
-          Men's Jewelry Redefined
-        </p>
+      {/* SECTION 1: 3D HERO */}
+      <section className="relative w-full h-screen overflow-hidden">
         
-        <div className="mt-12 pointer-events-auto">
-          <button className="border border-white/20 bg-white/5 backdrop-blur-md px-8 py-3 text-white text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300">
-            Enter The Vault
-          </button>
+        {/* 3D Canvas */}
+        <div className="absolute inset-0 z-0 w-full h-full">
+          <Canvas camera={{ position: [0, 0, 9], fov: 45 }}>
+            {/* Lighting Setup */}
+            <ambientLight intensity={2} />
+            <pointLight position={[10, 10, 10]} intensity={4} color="white" />
+            <pointLight position={[-10, -5, -5]} intensity={4} color="#ffaa00" />
+            <spotLight position={[0, 10, 0]} intensity={3} />
+            
+            <CustomModel />
+            
+            <OrbitControls enableZoom={false} enablePan={false} />
+            <Environment preset="city" />
+          </Canvas>
         </div>
-      </div>
 
+        {/* Text Overlay */}
+        <div className="relative z-10 flex flex-col items-center justify-center h-full pointer-events-none">
+          {/* UPDATED SIZE HERE: text-8xl (mobile) and md:text-[13rem] (desktop) */}
+          <h1 className="text-8xl md:text-[13rem] font-black text-white tracking-tighter drop-shadow-2xl mix-blend-difference leading-none">
+            STUDSTHAN
+          </h1>
+          <p className="text-gray-400 mt-6 tracking-[0.6em] uppercase text-xs md:text-sm mix-blend-difference font-bold">
+            Men's Jewelry Redefined
+          </p>
+          
+          <div className="mt-12 pointer-events-auto">
+             <a href="#vault" className="border border-white/30 bg-white/5 backdrop-blur-md px-10 py-4 text-white text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300">
+               Enter The Vault
+             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2: THE VAULT */}
+      <section id="vault" className="relative z-20 bg-black py-32 px-6 md:px-12 border-t border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-20 text-center">
+            <h2 className="text-3xl md:text-5xl font-bold tracking-tighter uppercase text-white">
+              The Collection
+            </h2>
+            <div className="w-12 h-0.5 bg-yellow-600 mx-auto mt-4"></div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16">
+            {products.map((product, index) => (
+              <ProductCard key={index} name={product.name} price={product.price} image={product.image} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="py-12 border-t border-white/10 text-center text-gray-600 text-[10px] uppercase tracking-widest">
+        © 2025 Studsthan. All Rights Reserved.
+      </footer>
     </main>
   );
 }
