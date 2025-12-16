@@ -1,29 +1,38 @@
 "use client";
 
+import * as THREE from "three"; // Added for smooth math
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, OrbitControls, useGLTF, Center } from "@react-three/drei";
 import { useRef } from "react";
 import ProductCard from "../components/ProductCard";
 
-// --- PART 1: THE AI MODEL LOADER ---
+// --- PART 1: THE MAGNETIC AI MODEL ---
 function CustomModel() {
   const { scene } = useGLTF("/horseshoe.glb");
   const meshRef = useRef<any>(null);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.2;
+      // 1. Constant slow rotation (The "Jewelry Display" spin)
+      meshRef.current.rotation.y += 0.005;
+
+      // 2. Magnetic Mouse Tilt (Smoothly looks at cursor)
+      // We use 'lerp' (linear interpolation) to make the movement buttery smooth
+      const mouseX = state.mouse.x * 0.5; // Scale down intensity
+      const mouseY = state.mouse.y * 0.5;
+
+      meshRef.current.rotation.x = THREE.MathUtils.lerp(meshRef.current.rotation.x, -mouseY, 0.1);
+      meshRef.current.rotation.z = THREE.MathUtils.lerp(meshRef.current.rotation.z, mouseX, 0.1);
     }
   });
 
   return (
-    // This centers the geometry automatically
     <Center>
-      <primitive
-        ref={meshRef}
-        object={scene}
+      <primitive 
+        ref={meshRef} 
+        object={scene} 
         scale={5} 
-        position={[0, 0, 0]}
+        position={[0, 0, 0]} 
       />
     </Center>
   );
@@ -63,7 +72,6 @@ export default function Home() {
         {/* 3D Canvas */}
         <div className="absolute inset-0 z-0 w-full h-full">
           <Canvas camera={{ position: [0, 0, 9], fov: 45 }}>
-            {/* Lighting Setup */}
             <ambientLight intensity={2} />
             <pointLight position={[10, 10, 10]} intensity={4} color="white" />
             <pointLight position={[-10, -5, -5]} intensity={4} color="#ffaa00" />
@@ -78,7 +86,6 @@ export default function Home() {
 
         {/* Text Overlay */}
         <div className="relative z-10 flex flex-col items-center justify-center h-full pointer-events-none">
-          {/* UPDATED SIZE HERE: text-8xl (mobile) and md:text-[13rem] (desktop) */}
           <h1 className="text-8xl md:text-[13rem] font-black text-white tracking-tighter drop-shadow-2xl mix-blend-difference leading-none">
             STUDSTHAN
           </h1>

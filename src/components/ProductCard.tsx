@@ -1,35 +1,41 @@
 "use client";
 
-import Image from "next/image";
-
-interface ProductProps {
+interface ProductCardProps {
   name: string;
   price: string;
   image: string;
 }
 
-export default function ProductCard({ name, price, image }: ProductProps) {
+export default function ProductCard({ name, price, image }: ProductCardProps) {
   return (
-    <div className="group relative cursor-pointer">
-      {/* Image Box */}
-      <div className="aspect-square w-full overflow-hidden bg-gray-900 border border-white/10 relative">
-        {/* Placeholder for real image, using a gray div for now if no image */}
-        <div className="absolute inset-0 bg-gray-800 flex items-center justify-center text-white/20 text-xs uppercase tracking-widest group-hover:bg-gray-700 transition-colors duration-500">
-          [Product Image]
-        </div>
+    <div className="group relative w-full cursor-pointer">
+      {/* 1. The Glow Effect (Hidden by default, visible on hover) */}
+      <div className="absolute -inset-0.5 bg-gradient-to-r from-yellow-600 to-purple-600 rounded-lg opacity-0 group-hover:opacity-75 blur transition duration-500"></div>
+      
+      {/* 2. The Main Card Content */}
+      <div className="relative flex flex-col items-center justify-between h-[400px] bg-black border border-white/10 p-6 rounded-lg transition-transform duration-500 group-hover:-translate-y-2">
         
-        {/* Hover Effect: "Quick Add" */}
-        <div className="absolute bottom-0 left-0 w-full p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-black/80 backdrop-blur-md border-t border-white/10">
-          <button className="w-full text-white text-[10px] uppercase tracking-[0.2em] py-2 border border-white/20 hover:bg-white hover:text-black transition-colors">
-            Add to Cart
+        {/* Placeholder for Image (Gray circle if no image) */}
+        <div className="w-full h-48 bg-white/5 rounded-md flex items-center justify-center overflow-hidden mb-6 group-hover:bg-white/10 transition-colors">
+            {image ? (
+                <img src={image} alt={name} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+            ) : (
+                <div className="w-16 h-16 rounded-full bg-white/10 group-hover:scale-125 transition-transform duration-500" />
+            )}
+        </div>
+
+        {/* Text Info */}
+        <div className="text-center w-full">
+          <h3 className="text-lg font-bold uppercase tracking-widest text-white mb-2 group-hover:text-yellow-500 transition-colors">
+            {name}
+          </h3>
+          <p className="text-gray-500 text-xs tracking-[0.2em] mb-6">{price}</p>
+          
+          {/* Add to Cart Button (Slides up on hover) */}
+          <button className="w-full py-3 border border-white/20 text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300">
+            View Piece
           </button>
         </div>
-      </div>
-
-      {/* Product Info */}
-      <div className="mt-4 flex justify-between items-start">
-        <h3 className="text-white text-xs font-bold uppercase tracking-widest">{name}</h3>
-        <span className="text-gray-400 text-xs font-mono">{price}</span>
       </div>
     </div>
   );
