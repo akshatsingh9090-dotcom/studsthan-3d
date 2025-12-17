@@ -2,28 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 229, 229, 229;
-  --background-start-rgb: 5, 5, 5;
-  --background-end-rgb: 10, 10, 10;
-}
-
+/* Base styles to ensure the background isn't transparent/broken */
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-  min-height: 100vh;
-  font-family: sans-serif; /* We will upgrade font later */
-  overflow-x: hidden;
+  background-color: #ffffff;
+  color: #000000;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* The "Glass" Effect */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+/* Optional: Smooth scrolling for the whole site */
+html {
+  scroll-behavior: smooth;
 }

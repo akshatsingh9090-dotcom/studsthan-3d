@@ -1,126 +1,118 @@
-"use client";
+import React from "react";
+import Link from "next/link";
+import { products } from "@/data/products";
+import View3D from "@/components/View3D"; 
 
-import * as THREE from "three"; // Added for smooth math
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, OrbitControls, useGLTF, Center } from "@react-three/drei";
-import { useRef } from "react";
-import ProductCard from "../components/ProductCard";
-
-// --- PART 1: THE MAGNETIC AI MODEL ---
-function CustomModel() {
-  const { scene } = useGLTF("/horseshoe.glb");
-  const meshRef = useRef<any>(null);
-
-  useFrame((state) => {
-    if (meshRef.current) {
-      // 1. Constant slow rotation (The "Jewelry Display" spin)
-      meshRef.current.rotation.y += 0.005;
-
-      // 2. Magnetic Mouse Tilt (Smoothly looks at cursor)
-      // We use 'lerp' (linear interpolation) to make the movement buttery smooth
-      const mouseX = state.mouse.x * 0.5; // Scale down intensity
-      const mouseY = state.mouse.y * 0.5;
-
-      meshRef.current.rotation.x = THREE.MathUtils.lerp(meshRef.current.rotation.x, -mouseY, 0.1);
-      meshRef.current.rotation.z = THREE.MathUtils.lerp(meshRef.current.rotation.z, mouseX, 0.1);
-    }
-  });
-
+export default function HomePage() {
   return (
-    <Center>
-      <primitive 
-        ref={meshRef} 
-        object={scene} 
-        scale={5} 
-        position={[0, 0, 0]} 
-      />
-    </Center>
-  );
-}
-
-// --- PART 2: NAVBAR ---
-function Navbar() {
-  return (
-    <nav className="fixed top-0 left-0 w-full z-50 px-8 py-6 flex items-center justify-between text-white mix-blend-difference">
-      <div className="text-2xl font-bold tracking-tighter uppercase">Studsthan</div>
-      <div className="hidden md:flex items-center gap-8 text-xs font-bold tracking-[0.2em] uppercase">
-        <a href="#vault" className="hover:text-yellow-500 transition-colors">Shop</a>
-        <span className="cursor-pointer hover:text-yellow-500 transition-colors">About</span>
-        <button className="uppercase">Cart (0)</button>
-      </div>
-    </nav>
-  );
-}
-
-// --- PART 3: MAIN PAGE ---
-export default function Home() {
-  const products = [
-    { name: "The Monarch", price: "₹4,999", image: "" },
-    { name: "Obsidian Hoop", price: "₹3,499", image: "" },
-    { name: "Solar Stud", price: "₹2,999", image: "" },
-    { name: "Eclipse Band", price: "₹5,499", image: "" },
-  ];
-
-  return (
-    <main className="bg-black min-h-screen text-white">
+    <main style={{ fontFamily: "sans-serif" }}>
       
-      <Navbar />
+      {/* --- HERO SECTION --- */}
+      <section style={{ 
+        position: "relative", 
+        height: "90vh",       
+        background: "#f4f4f4", 
+        overflow: "hidden", // Ensures the 3D model doesn't stick out
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center"
+      }}>
 
-      {/* SECTION 1: 3D HERO */}
-      <section className="relative w-full h-screen overflow-hidden">
-        
-        {/* 3D Canvas */}
-        <div className="absolute inset-0 z-0 w-full h-full">
-          <Canvas camera={{ position: [0, 0, 9], fov: 45 }}>
-            <ambientLight intensity={2} />
-            <pointLight position={[10, 10, 10]} intensity={4} color="white" />
-            <pointLight position={[-10, -5, -5]} intensity={4} color="#ffaa00" />
-            <spotLight position={[0, 10, 0]} intensity={3} />
-            
-            <CustomModel />
-            
-            <OrbitControls enableZoom={false} enablePan={false} />
-            <Environment preset="city" />
-          </Canvas>
+        {/* === LAYER 1: THE ROTATING LOGO (Background) === */}
+        <div style={{ 
+          position: "absolute", 
+          width: "100%",
+          height: "100%",
+          zIndex: 0,           // Behind the text
+          opacity: 0.8,        // Slight transparency
+        }}>
+          {/* 1. Points to public/models/horseshoe.glb 
+             2. autoRotate={true} makes it spin forever 
+          */}
+          <View3D path="/models/horseshoe.glb" autoRotate={true} />
         </div>
 
-        {/* Text Overlay */}
-        <div className="relative z-10 flex flex-col items-center justify-center h-full pointer-events-none">
-          <h1 className="text-8xl md:text-[13rem] font-black text-white tracking-tighter drop-shadow-2xl mix-blend-difference leading-none">
+        {/* === LAYER 2: THE TEXT (Foreground) === */}
+        <div style={{ 
+          position: "relative", 
+          zIndex: 10,          // In front of the logo
+          textAlign: "center",
+          pointerEvents: "none" // Lets clicks pass through to the model if needed
+        }}>
+          <h1 style={{ 
+            fontSize: "clamp(5rem, 15vw, 12rem)", // Giant, responsive text
+            margin: 0, 
+            letterSpacing: "-5px", 
+            fontWeight: "900",
+            lineHeight: "0.85",
+            color: "#000",
+            textShadow: "0 0 30px rgba(255,255,255,0.9)" // White glow to read text over model
+          }}>
             STUDSTHAN
           </h1>
-          <p className="text-gray-400 mt-6 tracking-[0.6em] uppercase text-xs md:text-sm mix-blend-difference font-bold">
-            Men's Jewelry Redefined
-          </p>
-          
-          <div className="mt-12 pointer-events-auto">
-             <a href="#vault" className="border border-white/30 bg-white/5 backdrop-blur-md px-10 py-4 text-white text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300">
-               Enter The Vault
-             </a>
+
+          <div style={{ marginTop: "50px" }}>
+            <p style={{ fontSize: "1rem", fontWeight: "bold", letterSpacing: "2px", color: "#333" }}>
+              SCROLL TO EXPLORE ↓
+            </p>
           </div>
         </div>
       </section>
 
-      {/* SECTION 2: THE VAULT */}
-      <section id="vault" className="relative z-20 bg-black py-32 px-6 md:px-12 border-t border-white/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-20 text-center">
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tighter uppercase text-white">
-              The Collection
-            </h2>
-            <div className="w-12 h-0.5 bg-yellow-600 mx-auto mt-4"></div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16">
-            {products.map((product, index) => (
-              <ProductCard key={index} name={product.name} price={product.price} image={product.image} />
-            ))}
-          </div>
+
+      {/* --- PRODUCT GRID --- */}
+      <section style={{ maxWidth: "1200px", margin: "80px auto", padding: "0 20px", position: "relative", zIndex: 20, background: "white" }}>
+        <h2 style={{ marginBottom: "40px", borderBottom: "1px solid #eee", paddingBottom: "10px", fontSize: "2rem" }}>
+          Shop Collection
+        </h2>
+
+        <div style={{ 
+          display: "grid", 
+          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", 
+          gap: "40px" 
+        }}>
+          {products.map((product) => (
+            <Link 
+              href={`/product/${product.id}`} 
+              key={product.id}
+              style={{ textDecoration: "none", color: "inherit" }}
+            >
+              <div style={{ 
+                border: "1px solid #eee", 
+                borderRadius: "12px", 
+                overflow: "hidden", 
+                cursor: "pointer", 
+                background: "white", 
+                boxShadow: "0 4px 10px rgba(0,0,0,0.05)",
+                transition: "transform 0.2s"
+              }}>
+                {/* Product 3D Preview (Static, no autoRotate) */}
+                <div style={{ height: "300px", background: "#fafafa" }}>
+                   <View3D path={product.path} />
+                </div>
+
+                <div style={{ padding: "25px" }}>
+                  <h3 style={{ margin: "0 0 10px 0", fontSize: "1.4rem" }}>{product.name}</h3>
+                  <p style={{ color: "#666", fontSize: "1rem", marginBottom: "15px" }}>
+                    {product.description}
+                  </p>
+                  <div style={{ 
+                    display: "flex", 
+                    justifyContent: "space-between", 
+                    alignItems: "center", 
+                    fontWeight: "bold", 
+                    fontSize: "1.2rem" 
+                  }}>
+                    <span>₹{product.price.toLocaleString()}</span>
+                    <span style={{ fontSize: "0.9rem", textDecoration: "underline" }}>View Details</span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
-      <footer className="py-12 border-t border-white/10 text-center text-gray-600 text-[10px] uppercase tracking-widest">
-        © 2025 Studsthan. All Rights Reserved.
-      </footer>
     </main>
   );
 }
